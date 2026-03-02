@@ -18,13 +18,15 @@ java {
     }
 }
 
+tasks.withType<org.springframework.boot.gradle.tasks.bundling.BootJar> {
+    enabled = false
+}
+
 allprojects {
     repositories {
         mavenCentral()
     }
 }
-
-
 
 extra["springCloudVersion"] = "2025.1.0"
 
@@ -67,6 +69,19 @@ subprojects {
         testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
         testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    }
+    
+    tasks.withType<org.springframework.boot.gradle.tasks.bundling.BootJar> {
+        if (project.name == "db-migration") {
+            enabled = false
+        } else {
+            when (project.name) {
+                "demo-api" -> mainClass.set("org.kotlin.kimprundemo.KimprunApiDemoApplication")
+                "demo-application" -> mainClass.set("org.kotlin.kimprundemo.KimprunDemoApplication")
+                "demo-batch" -> mainClass.set("org.kotlin.kimprundemo.KimprunBatchDemoApplication")
+                "demo-consumer" -> mainClass.set("org.kotlin.kimprundemo.KimprunConsumerDemoApplication")
+            }
+        }
     }
 
     tasks.withType<Test> {
